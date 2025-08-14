@@ -1,10 +1,11 @@
+let attendanceData = [];
+
 document.getElementById("attendanceForm").addEventListener("submit", function(e) {
     e.preventDefault();
 
     let name = document.getElementById("name").value;
-    if (!name) return; // ป้องกันการบันทึกถ้าไม่ได้เลือก
+    if (!name) return;
 
-    // แสดงวันและเวลาประเทศไทย
     let dateTime = new Date().toLocaleString("th-TH", { 
         timeZone: "Asia/Bangkok",
         year: "numeric",
@@ -15,13 +16,33 @@ document.getElementById("attendanceForm").addEventListener("submit", function(e)
         second: "2-digit"
     });
 
+    attendanceData.push({ name, dateTime });
+
     let table = document.getElementById("attendanceTable");
     let row = table.insertRow();
-    let cell1 = row.insertCell(0);
-    let cell2 = row.insertCell(1);
-
-    cell1.textContent = name;
-    cell2.textContent = dateTime;
+    row.insertCell(0).textContent = name;
+    row.insertCell(1).textContent = dateTime;
 
     document.getElementById("name").value = "";
+});
+
+// ฟังก์ชัน export CSV
+document.getElementById("exportBtn").addEventListener("click", function() {
+    if (attendanceData.length === 0) {
+        alert("ไม่มีข้อมูลให้ส่งออก");
+        return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,ชื่อพนักงาน,วัน-เวลา เข้างาน\n";
+    attendanceData.forEach(row => {
+        csvContent += `${row.name},${row.dateTime}\n`;
+    });
+
+    let encodedUri = encodeURI(csvContent);
+    let link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "attendance.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 });
